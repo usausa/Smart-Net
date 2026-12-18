@@ -208,6 +208,28 @@ public sealed class SpanWriterTests
         }
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-4)]
+    [InlineData(Int32.MinValue)]
+    public void SlideNegativeCountThrows(int count)
+    {
+        Span<byte> buf = stackalloc byte[5];
+        var writer = new SpanWriter<byte>(buf) { Position = 4 };
+
+        try
+        {
+            _ = writer.Slide(count);
+            Assert.Fail("Expected ArgumentOutOfRangeException");
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // expected
+        }
+
+        Assert.Equal(4, writer.WrittenCount);
+    }
+
     //--------------------------------------------------------------------------------
     // Fill
     //--------------------------------------------------------------------------------

@@ -87,6 +87,7 @@ public ref struct SpanWriter<T>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Span<T> Slide(int count)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
         var newPos = position + count;
         ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)newPos, (uint)length, nameof(count));
         var result = MemoryMarshal.CreateSpan(ref Unsafe.Add(ref reference, position), count);

@@ -124,6 +124,28 @@ public sealed class SpanReaderTests
         }
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-4)]
+    [InlineData(Int32.MinValue)]
+    public void ReadNegativeCountThrows(int count)
+    {
+        ReadOnlySpan<byte> data = [1, 2, 3, 4, 5];
+        var reader = new SpanReader<byte>(data) { Position = 4 };
+
+        try
+        {
+            _ = reader.Read(count);
+            Assert.Fail("Expected InvalidOperationException");
+        }
+        catch (InvalidOperationException)
+        {
+            // expected
+        }
+
+        Assert.Equal(4, reader.Consumed);
+    }
+
     //--------------------------------------------------------------------------------
     // TryRead
     //--------------------------------------------------------------------------------
@@ -174,6 +196,21 @@ public sealed class SpanReaderTests
         Assert.Equal(0, reader.Consumed);
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-4)]
+    [InlineData(Int32.MinValue)]
+    public void TryReadNegativeCountFails(int count)
+    {
+        ReadOnlySpan<byte> data = [1, 2, 3, 4, 5];
+        var reader = new SpanReader<byte>(data) { Position = 4 };
+
+        var ok = reader.TryRead(count, out var result);
+        Assert.False(ok);
+        Assert.Equal(0, result.Length);
+        Assert.Equal(4, reader.Consumed);
+    }
+
     //--------------------------------------------------------------------------------
     // Skip
     //--------------------------------------------------------------------------------
@@ -204,6 +241,28 @@ public sealed class SpanReaderTests
         {
             // expected
         }
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(-4)]
+    [InlineData(Int32.MinValue)]
+    public void SkipNegativeCountThrows(int count)
+    {
+        ReadOnlySpan<byte> data = [1, 2, 3, 4, 5];
+        var reader = new SpanReader<byte>(data) { Position = 4 };
+
+        try
+        {
+            reader.Skip(count);
+            Assert.Fail("Expected ArgumentOutOfRangeException");
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            // expected
+        }
+
+        Assert.Equal(4, reader.Consumed);
     }
 
     //--------------------------------------------------------------------------------

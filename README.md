@@ -32,6 +32,7 @@ Foundation library for building other Smart libraries.
 * `MemoryOwner<T>` — `IMemoryOwner<T>` wrapper for `ArrayPool`
 * `BufferWriterSlim<char>` string building extensions — `WriteLine` / `WriteFormattable` / interpolated `Append` / `ToStringAndClear`
 * Extension methods for `Stream`, `IBufferWriter<byte>`, `TextReader`
+* Unmanaged values (`ReadUnmanaged` / `WriteUnmanaged` / `Read<T>` / `Write<T>`) use the native byte order
 
 ### Text
 

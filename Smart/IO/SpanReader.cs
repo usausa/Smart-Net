@@ -81,7 +81,7 @@ public ref struct SpanReader<T>
     public bool TryRead(int count, out ReadOnlySpan<T> result)
     {
         var newPos = position + count;
-        if ((uint)newPos <= (uint)length)
+        if ((count >= 0) && ((uint)newPos <= (uint)length))
         {
             result = MemoryMarshal.CreateReadOnlySpan(ref Unsafe.Add(ref reference, position), count);
             position = newPos;
@@ -95,6 +95,7 @@ public ref struct SpanReader<T>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void Skip(int count)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
         var newPos = position + count;
         ArgumentOutOfRangeException.ThrowIfGreaterThan((uint)newPos, (uint)length, nameof(count));
         position = newPos;
