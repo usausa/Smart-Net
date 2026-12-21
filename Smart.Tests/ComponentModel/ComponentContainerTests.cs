@@ -256,6 +256,65 @@ public sealed class ComponentContainerTests
     }
 
     [Fact]
+    public void ComponentsAreDisposedWhenOneThrows()
+    {
+        var config = new ComponentConfig();
+#pragma warning disable CA2000
+        var failing = new CallbackDisposableObject(static () => throw new InvalidOperationException());
+        var constant = new DisposableObject();
+#pragma warning restore CA2000
+        config.Add(failing);
+        config.Add<DisposableObject>();
+        config.Add<IDisposable>(constant);
+
+        using var container = config.ToContainer();
+        container.Get<CallbackDisposableObject>();
+        var resolved = container.Get<DisposableObject>();
+
+        Assert.Throws<InvalidOperationException>(container.Dispose);
+
+        Assert.Equal(1, failing.Disposed);
+        Assert.Equal(1, resolved.Disposed);
+        Assert.Equal(1, constant.Disposed);
+    }
+
+    [Fact]
+    public void ComponentIsNotResolvedAfterDisposeThrows()
+    {
+        var config = new ComponentConfig();
+#pragma warning disable CA2000
+        config.Add(new CallbackDisposableObject(static () => throw new InvalidOperationException()));
+#pragma warning restore CA2000
+
+        using var container = config.ToContainer();
+        Assert.Single(container.GetAll<CallbackDisposableObject>());
+
+        Assert.Throws<InvalidOperationException>(container.Dispose);
+
+        Assert.False(container.TryGet<CallbackDisposableObject>(out _));
+        Assert.Empty(container.GetAll<CallbackDisposableObject>());
+    }
+
+    [Fact]
+    public void DisposeThrowsLastExceptionWhenSeveralComponentsThrow()
+    {
+        var config = new ComponentConfig();
+#pragma warning disable CA2000
+        var invalid = new CallbackDisposableObject(static () => throw new InvalidOperationException());
+        var unsupported = new CallbackDisposableObject(static () => throw new NotSupportedException());
+#pragma warning restore CA2000
+        config.Add(invalid);
+        config.Add(unsupported);
+
+        using var container = config.ToContainer();
+
+        Assert.Throws<NotSupportedException>(container.Dispose);
+
+        Assert.Equal(1, invalid.Disposed);
+        Assert.Equal(1, unsupported.Disposed);
+    }
+
+    [Fact]
     public void ComponentIsNotResolvedWhenAllRegistrationsRemoved()
     {
         var config = new ComponentConfig();
@@ -480,6 +539,24 @@ public sealed class ComponentContainerTests
         public void Dispose()
         {
             Disposed++;
+        }
+    }
+
+    public sealed class CallbackDisposableObject : IDisposable
+    {
+        private readonly Action onDispose;
+
+        public int Disposed { get; private set; }
+
+        public CallbackDisposableObject(Action onDispose)
+        {
+            this.onDispose = onDispose;
+        }
+
+        public void Dispose()
+        {
+            Disposed++;
+            onDispose();
         }
     }
 

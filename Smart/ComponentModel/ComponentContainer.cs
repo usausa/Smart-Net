@@ -30,40 +30,72 @@ public sealed class ComponentContainer : IDisposable, IServiceProvider
 
         lock (sync)
         {
-            var released = new HashSet<object>(ReferenceEqualityComparer.Instance);
-
-            foreach (var slot in slots.Values)
+            try
             {
-                var instances = slot.GetInstances();
-                if (instances is null)
+                DisposeFrom(CollectDisposables(), 0);
+            }
+            finally
+            {
+                foreach (var slot in slots.Values)
                 {
-                    continue;
-                }
-
-                foreach (var instance in instances)
-                {
-                    if ((instance is IDisposable disposable) && released.Add(instance))
-                    {
-                        disposable.Dispose();
-                    }
+                    slot.SetTyped(null);
+                    slot.SetInstances(EmptyResult);
                 }
             }
+        }
+    }
 
-            foreach (var slot in slots.Values)
+    private List<IDisposable> CollectDisposables()
+    {
+        var released = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        var disposables = new List<IDisposable>();
+
+        foreach (var slot in slots.Values)
+        {
+            var instances = slot.GetInstances();
+            if (instances is null)
             {
-                foreach (var entry in slot.Entries)
-                {
-                    if ((entry.Constant is IDisposable disposable) && released.Add(disposable))
-                    {
-                        disposable.Dispose();
-                    }
-                }
+                continue;
             }
 
-            foreach (var slot in slots.Values)
+            foreach (var instance in instances)
             {
-                slot.SetTyped(null);
-                slot.SetInstances(EmptyResult);
+                if ((instance is IDisposable disposable) && released.Add(instance))
+                {
+                    disposables.Add(disposable);
+                }
+            }
+        }
+
+        foreach (var slot in slots.Values)
+        {
+            foreach (var entry in slot.Entries)
+            {
+                if ((entry.Constant is IDisposable disposable) && released.Add(disposable))
+                {
+                    disposables.Add(disposable);
+                }
+            }
+        }
+
+        return disposables;
+    }
+
+    private static void DisposeFrom(List<IDisposable> disposables, int index)
+    {
+        var i = index;
+        try
+        {
+            for (; i < disposables.Count; i++)
+            {
+                disposables[i].Dispose();
+            }
+        }
+        finally
+        {
+            if (i < disposables.Count)
+            {
+                DisposeFrom(disposables, i + 1);
             }
         }
     }
@@ -89,7 +121,7 @@ public sealed class ComponentContainer : IDisposable, IServiceProvider
     {
         if (!slots.TryGetValue(typeof(T), out var slot))
         {
-            return Array.Empty<T>();
+            return [];
         }
 
         if (slot.GetTyped() is T[] cached)
