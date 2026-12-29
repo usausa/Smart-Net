@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 #pragma warning disable CA1000
-public sealed class BitwiseComparer<T> : IEqualityComparer<T>, IComparer<T>
+public sealed class BitwiseComparer<T> : IEqualityComparer<T>
     where T : unmanaged
 {
     /// <summary>Gets the singleton instance.</summary>
@@ -21,10 +21,6 @@ public sealed class BitwiseComparer<T> : IEqualityComparer<T>, IComparer<T>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool EqualsStatic(in T x, in T y) => MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(in x, 1))
             .SequenceEqual(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(in y, 1)));
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int CompareStatic(in T x, in T y) =>
-        MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(in x, 1)).SequenceCompareTo(MemoryMarshal.AsBytes(MemoryMarshal.CreateReadOnlySpan(in y, 1)));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int GetHashCodeStatic(in T value)
@@ -46,13 +42,5 @@ public sealed class BitwiseComparer<T> : IEqualityComparer<T>, IComparer<T>
     /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int GetHashCode(T obj) => GetHashCodeStatic(in obj);
-
-    //--------------------------------------------------------------------------------
-    // IComparer<T>
-    //--------------------------------------------------------------------------------
-
-    /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int Compare(T x, T y) => CompareStatic(in x, in y);
 }
 #pragma warning restore CA1000

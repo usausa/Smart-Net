@@ -314,7 +314,7 @@ public static class ILGeneratorExtensions
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static T GetDefaultValue<T>() => default!;
 
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "ILGeneratorExtensions is only used from DynamicDelegateFactory which requires dynamic code.")]
+    [RequiresDynamicCode("The generated code calls a generic method that is instantiated at runtime.")]
     public static void EmitStackDefaultValue(this ILGenerator il, Type type)
     {
         if (type.IsClass)
@@ -337,10 +337,8 @@ public static class ILGeneratorExtensions
         where T : struct
         => value.HasValue;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "ILGeneratorExtensions is only used from DynamicDelegateFactory which requires dynamic code.")]
-    [UnconditionalSuppressMessage("Trimming", "IL2071", Justification = "ILGeneratorExtensions is only used from DynamicDelegateFactory which requires dynamic code.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "ILGeneratorExtensions is only used from DynamicDelegateFactory which requires dynamic code.")]
-    public static void EmitNullableHasValue(this ILGenerator il, Type underlyingType)
+    [RequiresDynamicCode("The generated code calls a generic method that is instantiated at runtime.")]
+    public static void EmitNullableHasValue(this ILGenerator il, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type underlyingType)
     {
         var method = typeof(ILGeneratorExtensions).GetMethod(nameof(HasValue), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(underlyingType);
         il.Emit(OpCodes.Call, method);
@@ -351,10 +349,8 @@ public static class ILGeneratorExtensions
         where T : struct
         => value!.Value;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2070", Justification = "ILGeneratorExtensions is only used from DynamicDelegateFactory which requires dynamic code.")]
-    [UnconditionalSuppressMessage("Trimming", "IL2071", Justification = "ILGeneratorExtensions is only used from DynamicDelegateFactory which requires dynamic code.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "ILGeneratorExtensions is only used from DynamicDelegateFactory which requires dynamic code.")]
-    public static void EmitNullableGetValue(this ILGenerator il, Type underlyingType)
+    [RequiresDynamicCode("The generated code calls a generic method that is instantiated at runtime.")]
+    public static void EmitNullableGetValue(this ILGenerator il, [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] Type underlyingType)
     {
         var method = typeof(ILGeneratorExtensions).GetMethod(nameof(GetValue), BindingFlags.NonPublic | BindingFlags.Static)!.MakeGenericMethod(underlyingType);
         il.Emit(OpCodes.Call, method);

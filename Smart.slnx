@@ -13,6 +13,7 @@
     <File Path="Smart.sln.DotSettings" />
   </Folder>
   <Project Path="Smart/Smart.csproj" />
+  <Project Path="Smart.AotTests/Smart.AotTests.csproj" />
   <Project Path="Smart.Tests/Smart.Tests.csproj" />
   <Project Path="Benchmark/Benchmark.csproj" DefaultStartup="true" />
 </Solution>

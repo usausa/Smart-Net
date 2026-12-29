@@ -49,6 +49,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindIndex<TSource>(this IList<TSource> source, Func<TSource, bool> predicate)
     {
         for (var i = 0; i < source.Count; i++)
@@ -63,6 +64,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindIndex<TSource>(this IList<TSource> source, int start, int length, Func<TSource, bool> predicate)
     {
         var last = start + length;
@@ -150,6 +152,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindIndex<TSource, TState>(this IList<TSource> source, TState state, Func<TSource, TState, bool> predicate)
     {
         for (var i = 0; i < source.Count; i++)
@@ -164,6 +167,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindIndex<TSource, TState>(this IList<TSource> source, int start, int length, TState state, Func<TSource, TState, bool> predicate)
     {
         var last = start + length;
@@ -251,6 +255,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindLastIndex<TSource>(this IList<TSource> source, Func<TSource, bool> predicate)
     {
         for (var i = source.Count - 1; i >= 0; i--)
@@ -265,6 +270,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindLastIndex<TSource>(this IList<TSource> source, int start, int length, Func<TSource, bool> predicate)
     {
         for (var i = start + length - 1; i >= start; i--)
@@ -350,6 +356,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindLastIndex<TSource, TState>(this IList<TSource> source, TState state, Func<TSource, TState, bool> predicate)
     {
         for (var i = source.Count - 1; i >= 0; i--)
@@ -364,6 +371,7 @@ public static partial class EnumerableExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [OverloadResolutionPriority(-1)]
     public static int FindLastIndex<TSource, TState>(this IList<TSource> source, int start, int length, TState state, Func<TSource, TState, bool> predicate)
     {
         for (var i = start + length - 1; i >= start; i--)

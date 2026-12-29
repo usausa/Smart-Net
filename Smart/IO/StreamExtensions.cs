@@ -2,6 +2,8 @@ namespace Smart.IO;
 
 public static class StreamExtensions
 {
+    private const int CopyBufferSize = 81920;
+
     public static byte[] ReadAllBytes(this Stream stream)
     {
         if (stream is MemoryStream memoryStream)
@@ -17,7 +19,7 @@ public static class StreamExtensions
         }
 
         using var ms = new MemoryStream();
-        stream.CopyTo(ms);
+        stream.CopyTo(ms, CopyBufferSize);
         return ms.ToArray();
     }
 
@@ -57,7 +59,7 @@ public static class StreamExtensions
 #pragma warning disable CA2007
         await using var ms = new MemoryStream();
 #pragma warning restore CA2007
-        await stream.CopyToAsync(ms).ConfigureAwait(false);
+        await stream.CopyToAsync(ms, CopyBufferSize).ConfigureAwait(false);
         return ms.ToArray();
     }
 
@@ -78,7 +80,7 @@ public static class StreamExtensions
 #pragma warning disable CA2007
         await using var ms = new MemoryStream();
 #pragma warning restore CA2007
-        await stream.CopyToAsync(ms, cancel).ConfigureAwait(false);
+        await stream.CopyToAsync(ms, CopyBufferSize, cancel).ConfigureAwait(false);
         return ms.ToArray();
     }
 
@@ -167,8 +169,9 @@ public static class StreamExtensions
     {
         if (stream.CanSeek)
         {
-            var remaining = stream.Length - stream.Position;
-            if ((remaining >= 0) && (remaining <= Array.MaxLength))
+            var total = stream.Length;
+            var remaining = total - stream.Position;
+            if ((total > 0) && (remaining >= 0) && (remaining <= Array.MaxLength))
             {
                 length = (int)remaining;
                 return true;

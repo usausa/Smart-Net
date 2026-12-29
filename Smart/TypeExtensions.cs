@@ -5,59 +5,14 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
-using Smart.Collections.Concurrent;
 using Smart.ComponentModel;
 
 public static class TypeExtensions
 {
-    private static readonly ThreadsafeTypeHashArrayMap<object?> DefaultValues = new();
-
-    private static readonly Func<Type, object?> NullFactory = static _ => null;
-
-    static TypeExtensions()
-    {
-        DefaultValues.AddIfNotExist(typeof(bool), default(bool));
-        DefaultValues.AddIfNotExist(typeof(byte), default(byte));
-        DefaultValues.AddIfNotExist(typeof(sbyte), default(sbyte));
-        DefaultValues.AddIfNotExist(typeof(short), default(short));
-        DefaultValues.AddIfNotExist(typeof(ushort), default(ushort));
-        DefaultValues.AddIfNotExist(typeof(int), default(int));
-        DefaultValues.AddIfNotExist(typeof(uint), default(uint));
-        DefaultValues.AddIfNotExist(typeof(long), default(long));
-        DefaultValues.AddIfNotExist(typeof(ulong), default(ulong));
-        DefaultValues.AddIfNotExist(typeof(IntPtr), default(IntPtr));
-        DefaultValues.AddIfNotExist(typeof(UIntPtr), default(UIntPtr));
-        DefaultValues.AddIfNotExist(typeof(char), default(char));
-        DefaultValues.AddIfNotExist(typeof(double), default(double));
-        DefaultValues.AddIfNotExist(typeof(float), default(float));
-        DefaultValues.AddIfNotExist(typeof(decimal), default(decimal));
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "GetDefaultValue only calls RuntimeHelpers.GetUninitializedObject for value types. No constructor is called, but the application must keep the type itself.")]
     public static object? GetDefaultValue(this Type type)
     {
-        if (type.IsValueType)
-        {
-            if (DefaultValues.TryGetValue(type, out var value))
-            {
-                return value;
-            }
-
-            if (type.IsNullableType())
-            {
-                return DefaultValues.AddIfNotExist(type, NullFactory);
-            }
-
-            return DefaultValues.AddIfNotExist(type, CreateValue);
-        }
-
-        return null;
-    }
-
-    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "GetDefaultValue only calls RuntimeHelpers.GetUninitializedObject for value types. No constructor is called, but the application must keep the type itself.")]
-    private static object CreateValue(Type type)
-    {
-        return RuntimeHelpers.GetUninitializedObject(type);
+        return type.IsValueType && !type.IsNullableType() ? RuntimeHelpers.GetUninitializedObject(type) : null;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

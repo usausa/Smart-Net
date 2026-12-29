@@ -8,12 +8,10 @@ public sealed partial class DelegateFactory : IDelegateFactory
 {
     public static DelegateFactory Default { get; } = new();
 
-    public IDelegateFactory Factory { get; set; }
+    public IDelegateFactory Factory { get; }
 
     public bool IsCodegenRequired => Factory.IsCodegenRequired;
 
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = "DynamicDelegateFactory is only used when RuntimeFeature.IsDynamicCodeSupported is true.")]
-    [UnconditionalSuppressMessage("AOT", "IL3050", Justification = "DynamicDelegateFactory is only used when RuntimeFeature.IsDynamicCodeSupported is true.")]
     public DelegateFactory()
     {
         if (RuntimeFeature.IsDynamicCodeSupported)

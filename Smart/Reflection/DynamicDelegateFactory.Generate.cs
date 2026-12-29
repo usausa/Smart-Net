@@ -12,6 +12,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object>),
                 typeof(object),
                 Type.EmptyTypes));
     }
@@ -21,6 +22,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object>),
                 typeof(object),
                 new[] { typeof(object), }));
     }
@@ -30,6 +32,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), }));
     }
@@ -39,6 +42,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), }));
     }
@@ -48,6 +52,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -57,6 +62,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -66,6 +72,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -75,6 +82,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -84,6 +92,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -93,6 +102,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -102,6 +112,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -111,6 +122,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -120,6 +132,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -129,6 +142,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -138,6 +152,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -147,6 +162,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -156,6 +172,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object?, object>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object, object, object, object, object, object, object, object, object, object, object, object, object, object, object, object, object>),
                 typeof(object),
                 new[] { typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), typeof(object), }));
     }
@@ -176,6 +193,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, T>), factory);
@@ -198,6 +216,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, T>), factory);
@@ -220,6 +239,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, T>), factory);
@@ -242,6 +262,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, T>), factory);
@@ -264,6 +285,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, T>), factory);
@@ -286,6 +308,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, T>), factory);
@@ -308,6 +331,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, T>), factory);
@@ -330,6 +354,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, T>), factory);
@@ -352,6 +377,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, T>), factory);
@@ -374,6 +400,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), typeof(TP10), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, T>), factory);
@@ -396,6 +423,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), typeof(TP10), typeof(TP11), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, T>), factory);
@@ -418,6 +446,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), typeof(TP10), typeof(TP11), typeof(TP12), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, T>), factory);
@@ -440,6 +469,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), typeof(TP10), typeof(TP11), typeof(TP12), typeof(TP13), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, T>), factory);
@@ -462,6 +492,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, TP14, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), typeof(TP10), typeof(TP11), typeof(TP12), typeof(TP13), typeof(TP14), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, TP14, T>), factory);
@@ -484,6 +515,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, TP14, TP15, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), typeof(TP10), typeof(TP11), typeof(TP12), typeof(TP13), typeof(TP14), typeof(TP15), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, TP14, TP15, T>), factory);
@@ -506,6 +538,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, TP14, TP15, TP16, T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 new[] { typeof(TP1), typeof(TP2), typeof(TP3), typeof(TP4), typeof(TP5), typeof(TP6), typeof(TP7), typeof(TP8), typeof(TP9), typeof(TP10), typeof(TP11), typeof(TP12), typeof(TP13), typeof(TP14), typeof(TP15), typeof(TP16), }));
         typedFactoryTypeCache.TryAdd(typeof(Func<TP1, TP2, TP3, TP4, TP5, TP6, TP7, TP8, TP9, TP10, TP11, TP12, TP13, TP14, TP15, TP16, T>), factory);

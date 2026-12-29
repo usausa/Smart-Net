@@ -5,8 +5,6 @@ using Smart.Reflection;
 
 public sealed class TypeExtensionsTests
 {
-    private readonly struct ConcurrentData;
-
     private readonly struct WithConstructor
     {
         public WithConstructor()
@@ -47,32 +45,6 @@ public sealed class TypeExtensionsTests
     {
         Assert.Equal(0, Assert.IsType<WithConstructor>(typeof(WithConstructor).GetDefaultValue()).X);
         Assert.IsType<ThrowingStruct>(typeof(ThrowingStruct).GetDefaultValue());
-    }
-
-    [Fact]
-    public void GetDefaultValueReturnsSameValueForConcurrentCalls()
-    {
-        using var start = new ManualResetEventSlim();
-        var results = new object?[32];
-        var threads = Enumerable.Range(0, results.Length)
-            .Select(i => new Thread(state =>
-            {
-                ((ManualResetEventSlim)state!).Wait();
-                results[i] = typeof(ConcurrentData).GetDefaultValue();
-            }))
-            .ToArray();
-        foreach (var thread in threads)
-        {
-            thread.Start(start);
-        }
-
-        start.Set();
-        foreach (var thread in threads)
-        {
-            thread.Join();
-        }
-
-        Assert.All(results, x => Assert.Same(results[0], x));
     }
 
     [Fact]

@@ -2,7 +2,7 @@ namespace Smart.Collections.Generic;
 
 using System.Runtime.CompilerServices;
 
-public static class CollectionExtensions
+public static class GenericCollectionExtensions
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNullOrEmpty<T>(this ICollection<T>? source)

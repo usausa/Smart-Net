@@ -1,6 +1,6 @@
 namespace Smart.Threading.Tasks;
 
-public static class TaskExtensions
+public static class TaskOperationExtensions
 {
     //--------------------------------------------------------------------------------
     // Forget

@@ -13,6 +13,7 @@ public sealed partial class DynamicDelegateFactory
         return (Func<object<# for (var j = 0; j < i; j++) { #>?, object<# } #>>)factoryDelegateCache
             .GetOrAdd(ci, static x => CreateFactoryInternal(
                 x,
+                typeof(Func<object<# for (var j = 0; j < i; j++) { #>, object<# } #>>),
                 typeof(object),
                 <# if (i == 0) { #>Type.EmptyTypes<# } else { #>new[] { <# for (var j = 1; j <= i; j++) { #>typeof(object), <# } #>}<# } #>));
     }
@@ -35,6 +36,7 @@ public sealed partial class DynamicDelegateFactory
         var factory = typedFactoryCache
             .GetOrAdd((ci, typeof(Func<<# for (var j = 1; j <= i; j++) { #>TP<#= j #>, <# } #>T>)), static x => CreateFactoryInternal(
                 x.Constructor,
+                x.DelegateType,
                 x.Constructor.DeclaringType!,
                 <# if (i == 0) { #>Type.EmptyTypes<# } else { #>new[] { <# for (var j = 1; j <= i; j++) { #>typeof(TP<#= j #>), <# } #>}<# } #>));
         typedFactoryTypeCache.TryAdd(typeof(Func<<# for (var j = 1; j <= i; j++) { #>TP<#= j #>, <# } #>T>), factory);

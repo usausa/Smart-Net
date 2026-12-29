@@ -8,14 +8,15 @@ Foundation library for building other Smart libraries.
 
 ### Reflection
 
-* `IDelegateFactory` — abstraction for creating delegates from constructors/properties/fields
+* `IDelegateFactory` — abstraction for creating delegates from constructors/properties
 * `PrimitiveConvert` — fast primitive type conversion helpers
 
 ### Collections
 
 * `ThreadsafeTypeHashArrayMap<TValue>` — lock-minimized thread-safe dictionary keyed by `Type`
 * `ProjectionReadOnlyList<TSource, TResult>` — lazily converted read-only list view
-* Extension methods for `ICollection`, `IDictionary`, `IEnumerable` (`ForEach`, `JoinToString` etc.)
+* `BitwiseComparer<T>` — equality comparer for unmanaged types that compares the raw bytes, including padding
+* Extension methods for `ICollection`, `IDictionary`, `IEnumerable` (`AddRange`, `GetOrAdd` etc.)
 
 ### ComponentModel
 
@@ -27,7 +28,7 @@ Foundation library for building other Smart libraries.
 ### IO
 
 * `SpanReader<T>` / `SpanWriter<T>` — ref struct sequential span readers/writers
-* `BufferWriterSlim<T>` — stack-friendly `IBufferWriter<T>` implementation
+* `BufferWriterSlim<T>` — stack-friendly buffer writer (`ref struct`)
 * `PooledBufferWriter<T>` / `PooledMemoryStream` — `ArrayPool`-backed writer and stream
 * `MemoryOwner<T>` — `IMemoryOwner<T>` wrapper for `ArrayPool`
 * `BufferWriterSlim<char>` string building extensions — `WriteLine` / `WriteFormattable` / interpolated `Append` / `ToStringAndClear`
@@ -42,7 +43,7 @@ Foundation library for building other Smart libraries.
 
 ### Threading
 
-* `TaskExtensions` — `Forget` (fire-and-forget), `TryWaitAsync` (timeout-aware wait) and `IgnoreCancellationAsync` (ignores cancellation, rethrows other faults) for `Task` / `ValueTask`
+* `TaskOperationExtensions` — `Forget` (fire-and-forget), `TryWaitAsync` (timeout-aware wait) and `IgnoreCancellationAsync` (ignores cancellation, rethrows other faults) for `Task` / `ValueTask`
 
 ### Algorithms
 

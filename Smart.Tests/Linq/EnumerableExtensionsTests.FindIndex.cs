@@ -1,6 +1,8 @@
 namespace Smart.Linq;
 
 using System.Collections.Generic;
+using System.Collections.Immutable;
+using System.Collections.ObjectModel;
 
 public sealed class EnumerableExtensionsFindIndexTests
 {
@@ -335,5 +337,37 @@ public sealed class EnumerableExtensionsFindIndexTests
     {
         IReadOnlyList<int> list = new[] { 1, 2, 1, 3, 1 };
         Assert.Equal(4, list.FindLastIndex(1, static (x, state) => x == state));
+    }
+
+    //--------------------------------------------------------------------------------
+    // Collection implementing both IList<T> and IReadOnlyList<T>
+    //--------------------------------------------------------------------------------
+
+    [Fact]
+    public void FindIndexCollectionImplementingBothListInterfaces()
+    {
+        var list = new List<int> { 1, 2, 1, 3 };
+        var collection = new Collection<int> { 1, 2, 1, 3 };
+        ImmutableArray<int> immutableArray = [1, 2, 1, 3];
+
+        Assert.Equal(1, collection.FindIndex(static x => x == 2));
+        Assert.Equal(1, immutableArray.FindIndex(static x => x == 2));
+        Assert.Equal(2, collection.FindIndex(1, 3, static x => x == 1));
+        Assert.Equal(1, list.FindIndex(2, static (x, state) => x == state));
+        Assert.Equal(2, list.FindIndex(1, 3, 1, static (x, state) => x == state));
+    }
+
+    [Fact]
+    public void FindLastIndexCollectionImplementingBothListInterfaces()
+    {
+        var list = new List<int> { 1, 2, 1, 3 };
+        var collection = new Collection<int> { 1, 2, 1, 3 };
+        ImmutableArray<int> immutableArray = [1, 2, 1, 3];
+
+        Assert.Equal(2, collection.FindLastIndex(static x => x == 1));
+        Assert.Equal(2, immutableArray.FindLastIndex(static x => x == 1));
+        Assert.Equal(0, collection.FindLastIndex(0, 2, static x => x == 1));
+        Assert.Equal(2, list.FindLastIndex(1, static (x, state) => x == state));
+        Assert.Equal(0, list.FindLastIndex(0, 2, 1, static (x, state) => x == state));
     }
 }

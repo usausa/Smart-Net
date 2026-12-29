@@ -2,7 +2,7 @@ namespace Smart.Threading.Tasks;
 
 using System.Threading.Tasks.Sources;
 
-public sealed class TaskExtensionsTests
+public sealed class TaskOperationExtensionsTests
 {
     //--------------------------------------------------------------------------------
     // Forget

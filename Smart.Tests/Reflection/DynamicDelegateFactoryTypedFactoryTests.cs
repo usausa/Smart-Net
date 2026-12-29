@@ -341,6 +341,13 @@ public sealed class DynamicDelegateFactoryTypedFactoryTests
     }
 
     [Fact]
+    public void TypedFactoryReturnsDelegateOfRequestedType()
+    {
+        Assert.IsType<Func<Data0>>(DynamicDelegateFactory.Default.CreateFactory<Data0>());
+        Assert.IsType<Func<StructWithDefaultConstructor>>(DynamicDelegateFactory.Default.CreateFactory<StructWithDefaultConstructor>());
+    }
+
+    [Fact]
     public void TypedFactoryFromCacheIsSame()
     {
         Assert.Same(DynamicDelegateFactory.Default.CreateFactory<Data0>(), DynamicDelegateFactory.Default.CreateFactory<Data0>());

@@ -2,7 +2,7 @@ namespace Smart.Collections.Generic;
 
 using System.Runtime.CompilerServices;
 
-public static class EnumerableExtensions
+public static class GenericEnumerableExtensions
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool IsNullOrEmpty<T>(this IEnumerable<T>? source)

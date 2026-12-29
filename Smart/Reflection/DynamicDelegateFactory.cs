@@ -9,7 +9,6 @@ using System.Runtime.CompilerServices;
 using Smart.Reflection.Emit;
 
 [RequiresDynamicCode("DynamicDelegateFactory uses Reflection.Emit which is not supported in AOT environments.")]
-[RequiresUnreferencedCode("DynamicDelegateFactory uses reflection that may be incompatible with trimming.")]
 public sealed partial class DynamicDelegateFactory : IDelegateFactory
 {
     // Array cache
@@ -97,7 +96,12 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
     {
         if (type.IsValueType)
         {
-            return Unsafe.As<Func<object>>(defaultStructDelegateCache.GetOrAdd(type, static x => CreateDefaultStructFactoryInternal(false, x, Type.EmptyTypes)));
+            if (defaultStructDelegateCache.TryGetValue(type, out var cached))
+            {
+                return Unsafe.As<Func<object>>(cached);
+            }
+
+            return Unsafe.As<Func<object>>(defaultStructDelegateCache.GetOrAdd(type, static (x, s) => CreateDefaultStructFactoryInternal(x, s, typeof(Func<object>), typeof(object), Type.EmptyTypes), type.GetConstructor(Type.EmptyTypes)));
         }
 
         var ci = type.GetConstructor(Type.EmptyTypes);
@@ -106,14 +110,19 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
             throw new ArgumentException($"Constructor not found. type=[{type}]", nameof(type));
         }
 
-        return Unsafe.As<Func<object>>(factoryDelegateCache.GetOrAdd(ci, static x => CreateFactoryInternal(x, typeof(object), Type.EmptyTypes)));
+        return Unsafe.As<Func<object>>(factoryDelegateCache.GetOrAdd(ci, static x => CreateFactoryInternal(x, typeof(Func<object>), typeof(object), Type.EmptyTypes)));
     }
 
     public Func<object?[]?, object> CreateFactory([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicConstructors)] Type type, Type[] argumentTypes)
     {
         if (type.IsValueType && (argumentTypes.Length == 0))
         {
-            return defaultStructFactoryCache.GetOrAdd(type, static x => Unsafe.As<Func<object?[]?, object>>(CreateDefaultStructFactoryInternal(false, x, [typeof(object?[])])));
+            if (defaultStructFactoryCache.TryGetValue(type, out var cached))
+            {
+                return cached;
+            }
+
+            return defaultStructFactoryCache.GetOrAdd(type, static (x, s) => Unsafe.As<Func<object?[]?, object>>(CreateDefaultStructFactoryInternal(x, s, typeof(Func<object?[]?, object>), typeof(object), [typeof(object?[])])), type.GetConstructor(Type.EmptyTypes));
         }
 
         var ci = type.GetConstructor(argumentTypes);
@@ -135,7 +144,12 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
         var type = typeof(T);
         if (type.IsValueType)
         {
-            return Unsafe.As<Func<T>>(typedDefaultStructDelegateCache.GetOrAdd(type, static x => CreateDefaultStructFactoryInternal(true, x, Type.EmptyTypes)));
+            if (typedDefaultStructDelegateCache.TryGetValue(type, out var cachedStruct))
+            {
+                return Unsafe.As<Func<T>>(cachedStruct);
+            }
+
+            return Unsafe.As<Func<T>>(typedDefaultStructDelegateCache.GetOrAdd(type, static (x, s) => CreateDefaultStructFactoryInternal(x, s, typeof(Func<T>), typeof(T), Type.EmptyTypes), type.GetConstructor(Type.EmptyTypes)));
         }
 
         if (typedFactoryTypeCache.TryGetValue(typeof(Func<T>), out var cached))
@@ -149,32 +163,22 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
             throw new ArgumentException($"Constructor not found. type=[{type}]", nameof(type));
         }
 
-        var factory = typedFactoryCache.GetOrAdd((ci, typeof(Func<T>)), static x => CreateFactoryInternal(x.Constructor, x.Constructor.DeclaringType!, Type.EmptyTypes));
+        var factory = typedFactoryCache.GetOrAdd((ci, typeof(Func<T>)), static x => CreateFactoryInternal(x.Constructor, x.DelegateType, x.Constructor.DeclaringType!, Type.EmptyTypes));
         typedFactoryTypeCache.TryAdd(typeof(Func<T>), factory);
         return Unsafe.As<Func<T>>(factory);
     }
 
     // Factory Helper
 
-    private static Delegate CreateDefaultStructFactoryInternal(bool typed, Type type, Type[] argumentTypes)
+    private static Delegate CreateDefaultStructFactoryInternal(Type type, ConstructorInfo? ci, Type delegateType, Type returnType, Type[] argumentTypes)
     {
-        var delegateOpenType = FactoryDelegateTypes[argumentTypes.Length];
-        var returnType = typed ? type : typeof(object);
-
         var parameterTypes = new Type[argumentTypes.Length + 1];
         parameterTypes[0] = typeof(object);
         Array.Copy(argumentTypes, 0, parameterTypes, 1, argumentTypes.Length);
 
-        var typeArguments = new Type[argumentTypes.Length + 1];
-        Array.Copy(argumentTypes, 0, typeArguments, 0, argumentTypes.Length);
-        typeArguments[^1] = returnType;
-
-        var delegateType = delegateOpenType.MakeGenericType(typeArguments);
-
         var dynamicMethod = new DynamicMethod(string.Empty, returnType, parameterTypes, true);
         var il = dynamicMethod.GetILGenerator();
 
-        var ci = type.GetConstructor(Type.EmptyTypes);
         if (ci is null)
         {
             var local = il.DeclareLocal(type);
@@ -187,7 +191,7 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
             il.Emit(OpCodes.Newobj, ci);
         }
 
-        if (!typed)
+        if (returnType == typeof(object))
         {
             il.Emit(OpCodes.Box, type);
         }
@@ -223,40 +227,13 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
         return (Func<object?[]?, object>)dynamicMethod.CreateDelegate(delegateType, null);
     }
 
-    private static readonly Dictionary<int, Type> FactoryDelegateTypes = new()
-    {
-        { 0, typeof(Func<>) },
-        { 1, typeof(Func<,>) },
-        { 2, typeof(Func<,,>) },
-        { 3, typeof(Func<,,,>) },
-        { 4, typeof(Func<,,,,>) },
-        { 5, typeof(Func<,,,,,>) },
-        { 6, typeof(Func<,,,,,,>) },
-        { 7, typeof(Func<,,,,,,,>) },
-        { 8, typeof(Func<,,,,,,,,>) },
-        { 9, typeof(Func<,,,,,,,,,>) },
-        { 10, typeof(Func<,,,,,,,,,,>) },
-        { 11, typeof(Func<,,,,,,,,,,,>) },
-        { 12, typeof(Func<,,,,,,,,,,,,>) },
-        { 13, typeof(Func<,,,,,,,,,,,,,>) },
-        { 14, typeof(Func<,,,,,,,,,,,,,,>) },
-        { 15, typeof(Func<,,,,,,,,,,,,,,,>) },
-        { 16, typeof(Func<,,,,,,,,,,,,,,,,>) }
-    };
+    private static readonly ConstructorInfo NullableConstructor = typeof(Nullable<>).GetConstructors()[0];
 
-    private static Delegate CreateFactoryInternal(ConstructorInfo ci, Type returnType, Type[] argumentTypes)
+    private static Delegate CreateFactoryInternal(ConstructorInfo ci, Type delegateType, Type returnType, Type[] argumentTypes)
     {
-        var delegateOpenType = FactoryDelegateTypes[argumentTypes.Length];
-
         var parameterTypes = new Type[argumentTypes.Length + 1];
         parameterTypes[0] = typeof(object);
         Array.Copy(argumentTypes, 0, parameterTypes, 1, argumentTypes.Length);
-
-        var typeArguments = new Type[argumentTypes.Length + 1];
-        Array.Copy(argumentTypes, 0, typeArguments, 0, argumentTypes.Length);
-        typeArguments[^1] = returnType;
-
-        var delegateType = delegateOpenType.MakeGenericType(typeArguments);
 
         var dynamicMethod = new DynamicMethod(string.Empty, returnType, parameterTypes, true);
         var il = dynamicMethod.GetILGenerator();
@@ -272,8 +249,7 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
             }
             else if (parameterType.IsNullableType() && !argumentTypes[i].IsNullableType())
             {
-                var underlyingType = Nullable.GetUnderlyingType(parameterType);
-                var nullableCtor = parameterType.GetConstructor([underlyingType!])!;
+                var nullableCtor = (ConstructorInfo)parameterType.GetMemberWithSameMetadataDefinitionAs(NullableConstructor);
                 il.Emit(OpCodes.Newobj, nullableCtor);
             }
             else if (argumentTypes[i].IsValueType && !parameterType.IsValueType)

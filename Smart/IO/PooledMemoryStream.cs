@@ -205,7 +205,7 @@ public sealed class PooledMemoryStream : Stream
 
     [SkipLocalsInit]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public int ReadInternal(Span<byte> buffer)
+    private int ReadInternal(Span<byte> buffer)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         var remain = length - position;
