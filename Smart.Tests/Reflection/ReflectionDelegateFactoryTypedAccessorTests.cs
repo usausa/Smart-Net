@@ -355,6 +355,51 @@ public sealed class ReflectionDelegateFactoryTypedAccessorTests
     }
 
     //--------------------------------------------------------------------------------
+    // Type
+    //--------------------------------------------------------------------------------
+
+    [Fact]
+    public void TypedAccessorRejectsOtherMemberType()
+    {
+        var factory = ReflectionDelegateFactory.Default;
+        var pi = typeof(TypedAccessorTextData).GetProperty(nameof(TypedAccessorTextData.Text))!;
+        var holder = typeof(MemberData).GetProperty(nameof(MemberData.NotificationIntValue))!;
+
+        Assert.Throws<ArgumentException>(() => factory.CreateGetter<TypedAccessorTextData, object>(pi));
+        Assert.Throws<ArgumentException>(() => factory.CreateSetter<TypedAccessorTextData, object>(pi));
+        Assert.Throws<ArgumentException>(() => factory.CreateGetter<MemberData, long>(holder));
+        Assert.Throws<ArgumentException>(() => factory.CreateSetter<MemberData, long>(holder));
+        Assert.Throws<ArgumentException>(() => factory.CreateGetter<MemberData, int>(holder, false));
+        Assert.Throws<ArgumentException>(() => factory.CreateSetter<MemberData, int>(holder, false));
+        Assert.NotNull(factory.CreateGetter<MemberData, int>(holder));
+        Assert.NotNull(factory.CreateSetter<MemberData, int>(holder));
+    }
+
+    [Fact]
+    public void TypedAccessorRejectsConvertibleMemberType()
+    {
+        var factory = ReflectionDelegateFactory.Default;
+        var intValue = typeof(MemberData).GetProperty(nameof(MemberData.IntValue))!;
+        var enumValue = typeof(MemberData).GetProperty(nameof(MemberData.EnumValue))!;
+
+        Assert.Throws<ArgumentException>(() => factory.CreateGetter<MemberData, int?>(intValue));
+        Assert.Throws<ArgumentException>(() => factory.CreateSetter<MemberData, int?>(intValue));
+        Assert.Throws<ArgumentException>(() => factory.CreateGetter<MemberData, int>(enumValue));
+        Assert.Throws<ArgumentException>(() => factory.CreateSetter<MemberData, int>(enumValue));
+    }
+
+    [Fact]
+    public void TypedAccessorRejectsOtherMemberTypeOfReadWriteOnlyProperty()
+    {
+        var factory = ReflectionDelegateFactory.Default;
+        var writeOnly = typeof(ReadWriteOnlyData).GetProperty(nameof(ReadWriteOnlyData.WriteOnly))!;
+        var readOnly = typeof(ReadWriteOnlyData).GetProperty(nameof(ReadWriteOnlyData.ReadOnly))!;
+
+        Assert.Throws<ArgumentException>(() => factory.CreateGetter<ReadWriteOnlyData, object>(writeOnly));
+        Assert.Throws<ArgumentException>(() => factory.CreateSetter<ReadWriteOnlyData, object>(readOnly));
+    }
+
+    //--------------------------------------------------------------------------------
     // Invoker
     //--------------------------------------------------------------------------------
 

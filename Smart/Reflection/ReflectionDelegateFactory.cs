@@ -198,6 +198,11 @@ public sealed partial class ReflectionDelegateFactory : IDelegateFactory
         }
 
         var vpi = !extension ? null : pi.GetValueHolderProperty();
+        if ((vpi ?? pi).PropertyType != typeof(TMember))
+        {
+            throw new ArgumentException($"Invalid type parameter. name=[{pi.Name}]", nameof(pi));
+        }
+
         if (vpi is null)
         {
             if (!pi.CanRead)
@@ -233,6 +238,11 @@ public sealed partial class ReflectionDelegateFactory : IDelegateFactory
         }
 
         var vpi = !extension ? null : pi.GetValueHolderProperty();
+        if ((vpi ?? pi).PropertyType != typeof(TMember))
+        {
+            throw new ArgumentException($"Invalid type parameter. name=[{pi.Name}]", nameof(pi));
+        }
+
         if (vpi is null)
         {
             if (!pi.CanWrite)

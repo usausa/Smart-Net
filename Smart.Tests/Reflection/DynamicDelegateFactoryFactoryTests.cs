@@ -67,6 +67,30 @@ public sealed class DynamicDelegateFactoryActivatorTests
     }
 
     [Fact]
+    public void FactoryStructRunsDefaultConstructor()
+    {
+        var type = typeof(StructWithDefaultConstructor);
+        var ci = type.GetConstructor(Type.EmptyTypes)!;
+        var factory = DynamicDelegateFactory.Default;
+
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory(type)()).X);
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory(type, Type.EmptyTypes)(null)).X);
+        Assert.Equal(1, factory.CreateFactory<StructWithDefaultConstructor>()().X);
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory(ci)(null)).X);
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory0(ci)()).X);
+    }
+
+    [Fact]
+    public void FactoryStructThrowsOriginalException()
+    {
+        var factory = DynamicDelegateFactory.Default;
+
+        Assert.Throws<InvalidOperationException>(() => factory.CreateFactory(typeof(ThrowingStruct))());
+        Assert.Throws<InvalidOperationException>(() => factory.CreateFactory(typeof(ThrowingStruct), Type.EmptyTypes)(null));
+        Assert.Throws<InvalidOperationException>(() => factory.CreateFactory<ThrowingStruct>()());
+    }
+
+    [Fact]
     public void FactoryStructTypedWithParameter()
     {
         var factory = DynamicDelegateFactory.Default.CreateFactory<int, int, StructWithConstructor>();

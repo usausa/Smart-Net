@@ -34,7 +34,7 @@ public static class TypeExtensions
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static object? GetDefaultValue([DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] this Type type)
+    public static object? GetDefaultValue(this Type type)
     {
         if (type.IsValueType)
         {
@@ -54,10 +54,10 @@ public static class TypeExtensions
         return null;
     }
 
-    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "GetDefaultValue only calls Activator.CreateInstance for value types whose parameterless constructor is preserved by the DynamicallyAccessedMembers annotation on the type parameter.")]
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "GetDefaultValue only calls RuntimeHelpers.GetUninitializedObject for value types. No constructor is called, but the application must keep the type itself.")]
     private static object CreateValue(Type type)
     {
-        return Activator.CreateInstance(type)!;
+        return RuntimeHelpers.GetUninitializedObject(type);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

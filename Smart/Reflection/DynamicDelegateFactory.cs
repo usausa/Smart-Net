@@ -174,10 +174,18 @@ public sealed partial class DynamicDelegateFactory : IDelegateFactory
         var dynamicMethod = new DynamicMethod(string.Empty, returnType, parameterTypes, true);
         var il = dynamicMethod.GetILGenerator();
 
-        var local = il.DeclareLocal(type);
-        il.Emit(OpCodes.Ldloca_S, local);
-        il.Emit(OpCodes.Initobj, type);
-        il.Emit(OpCodes.Ldloc_0);
+        var ci = type.GetConstructor(Type.EmptyTypes);
+        if (ci is null)
+        {
+            var local = il.DeclareLocal(type);
+            il.Emit(OpCodes.Ldloca_S, local);
+            il.Emit(OpCodes.Initobj, type);
+            il.Emit(OpCodes.Ldloc_0);
+        }
+        else
+        {
+            il.Emit(OpCodes.Newobj, ci);
+        }
 
         if (!typed)
         {

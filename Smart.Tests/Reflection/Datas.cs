@@ -35,6 +35,18 @@ public struct StructWithConstructor
 }
 #pragma warning restore CA1815
 
+#pragma warning disable CA1815
+public readonly struct StructWithDefaultConstructor
+{
+    public int X { get; }
+
+    public StructWithDefaultConstructor()
+    {
+        X = 1;
+    }
+}
+#pragma warning restore CA1815
+
 public class MemberData
 {
     public string? StringValue { get; set; }
@@ -432,6 +444,16 @@ public sealed class ThrowingConstructorData
         throw new InvalidOperationException($"Constructor5 {p1 + p2 + p3 + p4 + p5}");
     }
 }
+
+#pragma warning disable CA1815
+public readonly struct ThrowingStruct
+{
+    public ThrowingStruct()
+    {
+        throw new InvalidOperationException("StructConstructor0");
+    }
+}
+#pragma warning restore CA1815
 
 public sealed class ThrowingPropertyData
 {

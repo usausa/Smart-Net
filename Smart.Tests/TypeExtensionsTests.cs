@@ -1,21 +1,11 @@
 namespace Smart;
 
-using System.Reflection;
-
 using Smart.ComponentModel;
 using Smart.Reflection;
 
 public sealed class TypeExtensionsTests
 {
-    private static int createdCount;
-
-    private readonly struct Counted
-    {
-        public Counted()
-        {
-            Interlocked.Increment(ref createdCount);
-        }
-    }
+    private readonly struct ConcurrentData;
 
     private readonly struct WithConstructor
     {
@@ -25,14 +15,6 @@ public sealed class TypeExtensionsTests
         }
 
         public int X { get; }
-    }
-
-    private readonly struct Throwing
-    {
-        public Throwing()
-        {
-            throw new InvalidOperationException("StructConstructor0");
-        }
     }
 
     [Fact]
@@ -51,6 +33,7 @@ public sealed class TypeExtensionsTests
     public void GetDefaultValueReturnsNullForNullable()
     {
         Assert.Null(typeof(int?).GetDefaultValue());
+        Assert.Null(typeof(WithConstructor?).GetDefaultValue());
     }
 
     [Fact]
@@ -60,19 +43,14 @@ public sealed class TypeExtensionsTests
     }
 
     [Fact]
-    public void GetDefaultValueRunsParameterlessConstructorOfStruct()
+    public void GetDefaultValueDoesNotRunParameterlessConstructorOfStruct()
     {
-        Assert.Equal(1, Assert.IsType<WithConstructor>(typeof(WithConstructor).GetDefaultValue()).X);
+        Assert.Equal(0, Assert.IsType<WithConstructor>(typeof(WithConstructor).GetDefaultValue()).X);
+        Assert.IsType<ThrowingStruct>(typeof(ThrowingStruct).GetDefaultValue());
     }
 
     [Fact]
-    public void GetDefaultValueWrapsExceptionFromStructConstructor()
-    {
-        Assert.Throws<TargetInvocationException>(() => typeof(Throwing).GetDefaultValue());
-    }
-
-    [Fact]
-    public void GetDefaultValueCreatesValueOnceForConcurrentCalls()
+    public void GetDefaultValueReturnsSameValueForConcurrentCalls()
     {
         using var start = new ManualResetEventSlim();
         var results = new object?[32];
@@ -80,7 +58,7 @@ public sealed class TypeExtensionsTests
             .Select(i => new Thread(state =>
             {
                 ((ManualResetEventSlim)state!).Wait();
-                results[i] = typeof(Counted).GetDefaultValue();
+                results[i] = typeof(ConcurrentData).GetDefaultValue();
             }))
             .ToArray();
         foreach (var thread in threads)
@@ -94,7 +72,6 @@ public sealed class TypeExtensionsTests
             thread.Join();
         }
 
-        Assert.Equal(1, createdCount);
         Assert.All(results, x => Assert.Same(results[0], x));
     }
 

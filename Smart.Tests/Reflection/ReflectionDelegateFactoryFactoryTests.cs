@@ -32,14 +32,6 @@ public sealed class ReflectionDelegateFactoryActivatorTests
     // Exception
     //--------------------------------------------------------------------------------
 
-    private readonly struct ThrowingStruct
-    {
-        public ThrowingStruct()
-        {
-            throw new InvalidOperationException("StructConstructor0");
-        }
-    }
-
     [Fact]
     public void FactoryTypeThrowsOriginalException()
     {
@@ -117,6 +109,20 @@ public sealed class ReflectionDelegateFactoryActivatorTests
         var data = factory();
         Assert.Equal(default, data.X);
         Assert.Equal(default, data.Y);
+    }
+
+    [Fact]
+    public void FactoryStructRunsDefaultConstructor()
+    {
+        var type = typeof(StructWithDefaultConstructor);
+        var ci = type.GetConstructor(Type.EmptyTypes)!;
+        var factory = ReflectionDelegateFactory.Default;
+
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory(type)()).X);
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory(type, Type.EmptyTypes)(null)).X);
+        Assert.Equal(1, factory.CreateFactory<StructWithDefaultConstructor>()().X);
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory(ci)(null)).X);
+        Assert.Equal(1, ((StructWithDefaultConstructor)factory.CreateFactory0(ci)()).X);
     }
 
     [Fact]
