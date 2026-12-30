@@ -15,6 +15,20 @@ public sealed class TypeExtensionsTests
         public int X { get; }
     }
 
+    private interface ICounter
+    {
+        int Count { get; }
+
+        void Increment();
+    }
+
+    private struct Counter : ICounter
+    {
+        public int Count { get; private set; }
+
+        public void Increment() => Count++;
+    }
+
     [Fact]
     public void GetDefaultValueReturnsNullForReferenceType()
     {
@@ -45,6 +59,29 @@ public sealed class TypeExtensionsTests
     {
         Assert.Equal(0, Assert.IsType<WithConstructor>(typeof(WithConstructor).GetDefaultValue()).X);
         Assert.IsType<ThrowingStruct>(typeof(ThrowingStruct).GetDefaultValue());
+    }
+
+    [Theory]
+    [InlineData(typeof(int))]
+    [InlineData(typeof(decimal))]
+    [InlineData(typeof(Guid))]
+    [InlineData(typeof(DateTime))]
+    [InlineData(typeof(DayOfWeek))]
+    [InlineData(typeof(WithConstructor))]
+    public void GetDefaultValueReturnsSameInstanceForImmutableType(Type type)
+    {
+        var value = type.GetDefaultValue();
+
+        Assert.IsType(type, value);
+        Assert.Same(value, type.GetDefaultValue());
+    }
+
+    [Fact]
+    public void GetDefaultValueIsNotAffectedByChangeOfMutableStruct()
+    {
+        Assert.IsAssignableFrom<ICounter>(typeof(Counter).GetDefaultValue()).Increment();
+
+        Assert.Equal(0, Assert.IsAssignableFrom<ICounter>(typeof(Counter).GetDefaultValue()).Count);
     }
 
     [Fact]

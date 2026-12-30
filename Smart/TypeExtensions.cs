@@ -5,14 +5,45 @@ using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 
+using Smart.Collections.Concurrent;
 using Smart.ComponentModel;
 
 public static class TypeExtensions
 {
-    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "GetDefaultValue only calls RuntimeHelpers.GetUninitializedObject for value types. No constructor is called, but the application must keep the type itself.")]
+    private static readonly ThreadsafeTypeHashArrayMap<object?> DefaultValues = new();
+
+    private static readonly object NotShared = new();
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static object? GetDefaultValue(this Type type)
     {
-        return type.IsValueType && !type.IsNullableType() ? RuntimeHelpers.GetUninitializedObject(type) : null;
+        if (!type.IsValueType)
+        {
+            return null;
+        }
+
+        if (!DefaultValues.TryGetValue(type, out var value))
+        {
+            value = DefaultValues.AddIfNotExist(type, CreateSharedValue);
+        }
+
+        return value == NotShared ? CreateDefaultValue(type) : value;
+    }
+
+    private static object? CreateSharedValue(Type type)
+    {
+        if (type.IsNullableType())
+        {
+            return null;
+        }
+
+        return type.IsEnum || type.IsDefined(typeof(IsReadOnlyAttribute), false) ? CreateDefaultValue(type) : NotShared;
+    }
+
+    [UnconditionalSuppressMessage("Trimming", "IL2067", Justification = "CreateDefaultValue only calls RuntimeHelpers.GetUninitializedObject for value types. No constructor is called, but the application must keep the type itself.")]
+    private static object CreateDefaultValue(Type type)
+    {
+        return RuntimeHelpers.GetUninitializedObject(type);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

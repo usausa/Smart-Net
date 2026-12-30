@@ -76,6 +76,10 @@ Console.WriteLine("Smart AOT smoke tests starting...");
 {
     Assert(typeof(Point).GetDefaultValue() is Point { X: 0, Y: 0 }, "GetDefaultValue struct");
     Assert(typeof(int?).GetDefaultValue() is null, "GetDefaultValue nullable");
+    var defaultGuid = typeof(Guid).GetDefaultValue();
+    Assert((defaultGuid is Guid) && ReferenceEquals(defaultGuid, typeof(Guid).GetDefaultValue()), "GetDefaultValue shared");
+    var defaultStatus = typeof(Status).GetDefaultValue();
+    Assert((defaultStatus is Status.None) && ReferenceEquals(defaultStatus, typeof(Status).GetDefaultValue()), "GetDefaultValue shared enum");
     Assert(typeof(List<string>).GetCollectionElementType() == typeof(string), "GetCollectionElementType");
     Assert(typeof(NotificationValue<int>).GetValueHolderType() == typeof(IValueHolder<int>), "GetValueHolderType");
     Console.WriteLine("  [OK] TypeExtensions");
